@@ -46,6 +46,15 @@ describe('search request', () => {
     assert.equal('objective' in call(api, 1).body, false)
   })
 
+  it('caps objective at 1,000 Unicode code points, never splitting a surrogate pair', () => {
+    const emoji = '\u{1F50D}'
+    const at1000 = 'a'.repeat(999) + emoji
+    assert.equal(buildSearchBody({ query: 'q', objective: at1000 }, keyless).objective, at1000)
+    assert.equal(buildSearchBody({ query: 'q', objective: at1000 + 'b' }, keyless).objective, at1000)
+    assert.equal(buildSearchBody({ query: 'q', objective: 'a'.repeat(1001) }, keyless).objective, 'a'.repeat(1000))
+    assert.equal(buildSearchBody({ query: 'q', objective: `  ${'a'.repeat(1000)}  ` }, keyless).objective, 'a'.repeat(1000))
+  })
+
   it('forwards the abort signal', async () => {
     const api = stubFetch({ results: [] })
     const controller = new AbortController()

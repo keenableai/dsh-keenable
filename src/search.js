@@ -65,6 +65,9 @@ export class KeenableSearchProvider {
   }
 }
 
+// The API rejects an objective over 1,000 Unicode code points (after trimming).
+const MAX_OBJECTIVE_CODE_POINTS = 1000
+
 /**
  * The `POST /v1/search` body. `maxResults` is sent as a cost and latency
  * optimization; the seam enforces the final bound regardless.
@@ -73,7 +76,7 @@ export function buildSearchBody(request, { maxSnippetChars }) {
   const body = { query: request.query, snippet_max_length: maxSnippetChars }
   if (isPositiveInteger(request.maxResults)) body.max_results = Math.min(request.maxResults, MAX_RESULTS_LIMIT)
   const objective = nonblank(request.objective)
-  if (objective !== undefined) body.objective = objective
+  if (objective !== undefined) body.objective = Array.from(objective).slice(0, MAX_OBJECTIVE_CODE_POINTS).join('')
   return body
 }
 
