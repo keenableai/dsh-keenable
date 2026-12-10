@@ -37,6 +37,15 @@ describe('search request', () => {
     assert.equal('max_results' in buildSearchBody({ query: 'q', maxResults: 0 }, keyless), false)
   })
 
+  it('sends objective in the body when the request carries one, and omits it otherwise', async () => {
+    const api = stubFetch({ results: [] })
+    const objective = 'Planning a trip; need current opening hours, not history.'
+    await new KeenableSearchProvider(keyless).search({ query: 'louvre hours', objective })
+    await new KeenableSearchProvider(keyless).search({ query: 'louvre hours', objective: '  ' })
+    assert.equal(call(api, 0).body.objective, objective)
+    assert.equal('objective' in call(api, 1).body, false)
+  })
+
   it('forwards the abort signal', async () => {
     const api = stubFetch({ results: [] })
     const controller = new AbortController()

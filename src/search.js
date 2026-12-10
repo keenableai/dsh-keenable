@@ -44,7 +44,7 @@ export class KeenableSearchProvider {
   }
 
   /**
-   * @param {{ query: string, maxResults?: number }} request
+   * @param {{ query: string, maxResults?: number, objective?: string }} request
    * @param {AbortSignal} [signal]
    */
   async search(request, signal) {
@@ -72,6 +72,8 @@ export class KeenableSearchProvider {
 export function buildSearchBody(request, { maxSnippetChars }) {
   const body = { query: request.query, snippet_max_length: maxSnippetChars }
   if (isPositiveInteger(request.maxResults)) body.max_results = Math.min(request.maxResults, MAX_RESULTS_LIMIT)
+  const objective = nonblank(request.objective)
+  if (objective !== undefined) body.objective = objective
   return body
 }
 
