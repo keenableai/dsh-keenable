@@ -37,6 +37,24 @@ describe('search request', () => {
     assert.equal('max_results' in buildSearchBody({ query: 'q', maxResults: 0 }, keyless), false)
   })
 
+  it('sends objective in the body when the request carries one, and omits it otherwise', async () => {
+    const api = stubFetch({ results: [] })
+    const objective = 'Planning a trip; need current opening hours, not history.'
+    await new KeenableSearchProvider(keyless).search({ query: 'louvre hours', objective })
+    await new KeenableSearchProvider(keyless).search({ query: 'louvre hours', objective: '  ' })
+    assert.equal(call(api, 0).body.objective, objective)
+    assert.equal('objective' in call(api, 1).body, false)
+  })
+
+  it('caps objective at 1,000 Unicode code points, never splitting a surrogate pair', () => {
+    const emoji = '\u{1F50D}'
+    const at1000 = 'a'.repeat(999) + emoji
+    assert.equal(buildSearchBody({ query: 'q', objective: at1000 }, keyless).objective, at1000)
+    assert.equal(buildSearchBody({ query: 'q', objective: at1000 + 'b' }, keyless).objective, at1000)
+    assert.equal(buildSearchBody({ query: 'q', objective: 'a'.repeat(1001) }, keyless).objective, 'a'.repeat(1000))
+    assert.equal(buildSearchBody({ query: 'q', objective: `  ${'a'.repeat(1000)}  ` }, keyless).objective, 'a'.repeat(1000))
+  })
+
   it('forwards the abort signal', async () => {
     const api = stubFetch({ results: [] })
     const controller = new AbortController()

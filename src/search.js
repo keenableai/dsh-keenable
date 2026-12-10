@@ -44,7 +44,7 @@ export class KeenableSearchProvider {
   }
 
   /**
-   * @param {{ query: string, maxResults?: number }} request
+   * @param {{ query: string, maxResults?: number, objective?: string }} request
    * @param {AbortSignal} [signal]
    */
   async search(request, signal) {
@@ -65,6 +65,21 @@ export class KeenableSearchProvider {
   }
 }
 
+// The API rejects an objective over 1,000 Unicode code points (after trimming).
+const MAX_OBJECTIVE_CODE_POINTS = 1000
+
+/** The first `max` Unicode code points of `text`, without allocating for the discarded rest. */
+function capCodePoints(text, max) {
+  let count = 0
+  let end = 0
+  for (const ch of text) {
+    if (count === max) return text.slice(0, end)
+    count += 1
+    end += ch.length
+  }
+  return text
+}
+
 /**
  * The `POST /v1/search` body. `maxResults` is sent as a cost and latency
  * optimization; the seam enforces the final bound regardless.
@@ -72,6 +87,8 @@ export class KeenableSearchProvider {
 export function buildSearchBody(request, { maxSnippetChars }) {
   const body = { query: request.query, snippet_max_length: maxSnippetChars }
   if (isPositiveInteger(request.maxResults)) body.max_results = Math.min(request.maxResults, MAX_RESULTS_LIMIT)
+  const objective = nonblank(request.objective)
+  if (objective !== undefined) body.objective = capCodePoints(objective, MAX_OBJECTIVE_CODE_POINTS)
   return body
 }
 

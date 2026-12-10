@@ -9,6 +9,7 @@ The plugin points Harness's built-in `web_search` and `web_fetch` tools at Keena
 The search provider Harness ships with needs a DeepSeek account or a DeepSeek API key. With a local or third-party model and neither of those, `web_search` fails. Keenable's public endpoints need no key, so search works on a fresh install:
 
 - `web_search` returns ranked web results with an excerpt of each page and its publication date, when known.
+- `web_search` also forwards an `objective` when the Harness web seam supplies one on the search request (the seam's request currently carries `query` and `maxResults`, so nothing is sent until it does). The API describes it as: "Strongly encouraged: always fill this in. Write 2-3 natural sentences, with no field labels and no line breaks, that cover: the facts, figures, dates or names a useful page would state (only ones you actually know; never guess); task context the query does not state (who, where, when, eligibility, date window); which kinds of sources count or must be excluded; what is already established from earlier steps; and what is still unknown. Do not paste the conversation. At most 1,000 characters." It is trimmed and capped at 1,000 Unicode code points.
 - `web_fetch` returns a page as markdown. The page is retrieved on Keenable's servers, so a URL the model chose is never requested from the machine running Harness, and private or internal hosts are refused.
 
 An API key is optional. It only lifts the rate limit described [below](#limits-and-the-optional-api-key).
@@ -78,7 +79,7 @@ Both fields are needed: a config patch replaces the row's whole config object.
 
 ## Privacy
 
-Search queries and fetched URLs are sent to Keenable, even when your model runs locally. Requests identify the plugin with an `X-Keenable-Title: dsh-keenable` header, which the public endpoints require. Results are external content, and Harness marks them as untrusted data for the model.
+Search queries and fetched URLs are sent to Keenable, even when your model runs locally. If a request supplies an `objective` (the current Harness seam does not), that text is sent with the query and Keenable logs it. Keyless requests are always logged; the only exception is a request that uses an API key belonging to a zero-data-retention organization. Requests identify the plugin with an `X-Keenable-Title: dsh-keenable` header, which the public endpoints require. Results are external content, and Harness marks them as untrusted data for the model.
 
 ## Troubleshooting
 
