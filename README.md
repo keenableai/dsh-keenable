@@ -79,7 +79,7 @@ Both fields are needed: a config patch replaces the row's whole config object.
 
 ## Privacy
 
-Search queries and fetched URLs are sent to Keenable, even when your model runs locally. If a request supplies an `objective` (the current Harness seam does not), that text is sent with the query and is logged unless zero data retention applies to your organization. Requests identify the plugin with an `X-Keenable-Title: dsh-keenable` header, which the public endpoints require. Results are external content, and Harness marks them as untrusted data for the model.
+Search queries and fetched URLs are sent to Keenable, even when your model runs locally. If a request supplies an `objective` (the current Harness seam does not), that text is sent with the query and Keenable logs it. Keyless requests are always logged; the only exception is a request that uses an API key belonging to a zero-data-retention organization. Requests identify the plugin with an `X-Keenable-Title: dsh-keenable` header, which the public endpoints require. Results are external content, and Harness marks them as untrusted data for the model.
 
 ## Troubleshooting
 
